@@ -82,8 +82,8 @@ copyEmailBtn?.addEventListener('click', async () => {
   }
 });
 
-// Header logo and footer brand return to the very top (hero), even though the sticky header is always "in view".
-document.querySelectorAll('.logo, .footer-brand').forEach((link) => link.addEventListener('click', (event) => {
+// Header logo, footer brand and "Back to top" return to the very top (hero), even though the sticky header is always "in view".
+document.querySelectorAll('.logo, .footer-brand, .back-top').forEach((link) => link.addEventListener('click', (event) => {
   event.preventDefault();
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   if (mobileNav && !mobileNav.hidden) {
