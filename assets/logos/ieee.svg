@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 36" width="120" height="36" role="img" aria-label="IEEE">
+  <g fill="#00629B">
+    <path d="M18 4L30 18L18 32L6 18Z" fill="none" stroke="#00629B" stroke-width="2.5"/>
+    <path d="M18 9V27M11 18H25" stroke="#00629B" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="18" cy="18" r="2.5"/>
+  </g>
+  <text x="38" y="24" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="19" letter-spacing="1" fill="#00629B">IEEE</text>
+</svg>

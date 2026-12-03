@@ -1,0 +1,236 @@
+/* Personalize the links here before publishing. Leave blank to keep them disabled. */
+const portfolio = {
+  email: 'rakibulhasansojun@gmail.com', // e.g. 'hello@yourdomain.com'
+  linkedin: 'https://www.linkedin.com/in/rakibul-hasan20/', // e.g. 'https://www.linkedin.com/in/your-handle/'
+  github: 'https://github.com/sojunrakib' // e.g. 'https://github.com/your-handle'
+};
+
+document.documentElement.classList.add('js');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Accessible, functional mobile navigation.
+const menuButton = document.querySelector('.menu-toggle');
+const mobileNav = document.getElementById('mobile-nav');
+menuButton?.addEventListener('click', () => {
+  const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+  menuButton.setAttribute('aria-expanded', String(!expanded));
+  menuButton.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
+  mobileNav.hidden = expanded;
+});
+mobileNav?.querySelectorAll('a').forEach((anchor) => {
+  anchor.addEventListener('click', () => {
+    mobileNav.hidden = true;
+    menuButton?.setAttribute('aria-expanded', 'false');
+    menuButton?.setAttribute('aria-label', 'Open navigation');
+  });
+});
+
+const safeExternal = (value) => {
+  try { const u = new URL(value); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; }
+  catch { return null; }
+};
+function setContactLink(id, value, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const destination = type === 'email' ? (value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? `mailto:${value}` : null) : safeExternal(value);
+  if (!destination) {
+    el.addEventListener('click', (event) => event.preventDefault());
+    return;
+  }
+  el.href = destination;
+  el.removeAttribute('aria-disabled');
+  if (type !== 'email') { el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+}
+setContactLink('email-link', portfolio.email, 'email');
+setContactLink('linkedin-link', portfolio.linkedin, 'url');
+setContactLink('github-link', portfolio.github, 'url');
+document.getElementById('year').textContent = String(new Date().getFullYear());
+
+// Copy email button with Clipboard API + execCommand fallback.
+const copyEmailBtn = document.getElementById('copy-email-btn');
+const copyStatus = document.getElementById('copy-status');
+let copyTimer;
+function copyTextFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  document.body.removeChild(ta);
+  return ok;
+}
+copyEmailBtn?.addEventListener('click', async () => {
+  if (!portfolio.email) return;
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(portfolio.email);
+      copied = true;
+    } else {
+      copied = copyTextFallback(portfolio.email);
+    }
+  } catch {
+    copied = copyTextFallback(portfolio.email);
+  }
+  if (copyStatus) {
+    copyStatus.textContent = copied ? 'Copied!' : portfolio.email;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 2500);
+  }
+});
+
+// Scroll progress bar & active navigation highlight.
+const progressBar = document.querySelector('.scroll-progress');
+const navLinks = [...document.querySelectorAll('.desktop-nav a, .mobile-nav a')];
+const trackedSections = ['about', 'expertise', 'work', 'process']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
+
+let scrollTicking = false;
+function updateScrollUI() {
+  scrollTicking = false;
+  const scrollTop = window.scrollY;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  if (progressBar && maxScroll > 0) {
+    const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    progressBar.style.transform = `scaleX(${ratio})`;
+  }
+  const offset = scrollTop + 140;
+  let activeId = '';
+  for (const sec of trackedSections) {
+    if (sec.offsetTop <= offset) activeId = sec.id;
+  }
+  navLinks.forEach((link) => {
+    const matches = activeId && link.getAttribute('href') === `#${activeId}`;
+    link.classList.toggle('is-active', Boolean(matches));
+  });
+}
+window.addEventListener('scroll', () => {
+  if (!scrollTicking) {
+    scrollTicking = true;
+    requestAnimationFrame(updateScrollUI);
+  }
+}, { passive: true });
+updateScrollUI();
+
+// Below-the-fold scroll reveal & metric count-up (skipped under reduced motion).
+if (!reducedMotion && 'IntersectionObserver' in window) {
+  const revealTargets = document.querySelectorAll(
+    '.focus-strip, .about-grid, .expertise-card, .principle-inner, .project-card, .process-intro, .step, .skills-content, .gallery-card, .contact-panel, .contact-details'
+  );
+  const revealObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      obs.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+  revealTargets.forEach((el) => {
+    el.classList.add('reveal');
+    revealObserver.observe(el);
+  });
+
+  const countEls = document.querySelectorAll('.count-up');
+  const countObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      obs.unobserve(entry.target);
+      const el = entry.target;
+      const target = Number(el.dataset.target);
+      const decimals = Number(el.dataset.decimals || 0);
+      const suffix = el.dataset.suffix || '';
+      if (!Number.isFinite(target)) return;
+      const duration = 900;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = target * eased;
+        el.textContent = (t < 1 ? current.toFixed(decimals) : target.toFixed(decimals)) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.4 });
+  countEls.forEach((el) => countObserver.observe(el));
+}
+
+// Achievement gallery lightbox.
+const galleryCards = [...document.querySelectorAll('.gallery-card')];
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxClose = document.getElementById('lightbox-close');
+const lightboxPrev = document.getElementById('lightbox-prev');
+const lightboxNext = document.getElementById('lightbox-next');
+let galleryIndex = 0;
+
+function showGalleryItem(index) {
+  if (!galleryCards.length || !lightbox || !lightboxImg || !lightboxCaption) return;
+  galleryIndex = (index + galleryCards.length) % galleryCards.length;
+  const img = galleryCards[galleryIndex].querySelector('img');
+  const title = galleryCards[galleryIndex].querySelector('h3')?.textContent?.replace('↗', '').trim() || '';
+  if (!img) return;
+  lightboxImg.src = img.src;
+  lightboxImg.alt = img.alt;
+  lightboxCaption.textContent = `${title} — ${img.alt}`;
+}
+function openLightbox(index) {
+  if (!lightbox) return;
+  showGalleryItem(index);
+  lightbox.hidden = false;
+  lightboxClose?.focus();
+}
+function closeLightbox() {
+  if (!lightbox || lightbox.hidden) return;
+  lightbox.hidden = true;
+  galleryCards[galleryIndex]?.focus();
+}
+
+galleryCards.forEach((card, idx) => {
+  card.addEventListener('click', () => openLightbox(idx));
+});
+lightboxClose?.addEventListener('click', closeLightbox);
+lightboxPrev?.addEventListener('click', () => showGalleryItem(galleryIndex - 1));
+lightboxNext?.addEventListener('click', () => showGalleryItem(galleryIndex + 1));
+lightbox?.addEventListener('click', (event) => {
+  if (event.target === lightbox) closeLightbox();
+});
+document.addEventListener('keydown', (event) => {
+  if (!lightbox || lightbox.hidden) return;
+  if (event.key === 'Escape') closeLightbox();
+  if (event.key === 'ArrowLeft') showGalleryItem(galleryIndex - 1);
+  if (event.key === 'ArrowRight') showGalleryItem(galleryIndex + 1);
+});
+
+// Fallback for any missing/broken organization logo in "Recognized at".
+function applyLogoFallback(img) {
+  const chip = img.closest('.recognized-chip');
+  const item = img.closest('.recognized-item');
+  if (!chip || !item || chip.querySelector('.recognized-fallback')) return;
+  const fallback = document.createElement('span');
+  fallback.className = 'recognized-fallback';
+  fallback.textContent = item.dataset.org || img.alt || 'Organization';
+  img.replaceWith(fallback);
+}
+document.querySelectorAll('.recognized-chip img').forEach((img) => {
+  if (img.complete && img.naturalWidth === 0) applyLogoFallback(img);
+  img.addEventListener('error', () => applyLogoFallback(img), { once: true });
+});
+
+// Duplicate technical skills tracks for a seamless CSS marquee (skipped under reduced motion).
+const skillsCarousel = document.querySelector('.skills-carousel');
+if (skillsCarousel && !reducedMotion) {
+  skillsCarousel.querySelectorAll('.skills-track').forEach((track) => {
+    const group = track.querySelector('.skills-group');
+    if (!group) return;
+    const clone = group.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('[tabindex]').forEach((el) => el.removeAttribute('tabindex'));
+    track.appendChild(clone);
+  });
+  skillsCarousel.classList.add('is-carousel');
+}

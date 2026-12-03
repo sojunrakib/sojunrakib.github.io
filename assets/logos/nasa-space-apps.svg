@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 36" width="154" height="36" role="img" aria-label="NASA Space Apps Challenge">
+  <circle cx="18" cy="18" r="13" fill="#0B3D91"/>
+  <path d="M7 22C13 14 23 11 30 13" fill="none" stroke="#FC3D21" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="24" cy="11" r="1.8" fill="#FFFFFF"/>
+  <text x="37" y="16" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="11" letter-spacing=".8" fill="#0B3D91">NASA</text>
+  <text x="37" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.5" letter-spacing=".4" fill="#121521">SPACE APPS</text>
+</svg>
