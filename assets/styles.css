@@ -64,7 +64,8 @@
 }
 /* PORTRAIT MOTION: pointer tilt/parallax (vars set in main.js), drifting stripes, floating card, arch reveal */
 .hero-media{--mx:0;--my:0}
-.portrait-frame{transform:perspective(1100px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg));transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+.portrait-frame{transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+.hero-media.is-tilting .portrait-frame{transform:perspective(1100px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg))}
 .portrait-frame img{translate:calc(var(--mx) * -4px) calc(var(--my) * -4px);transition:translate .45s cubic-bezier(.2,.75,.25,1)}
 .portrait-glow{left:-43px;translate:calc(var(--mx) * 8px) 0;transition:translate .45s cubic-bezier(.2,.75,.25,1)}
 .portrait-label{translate:calc(var(--mx) * 14px) calc(var(--my) * 10px);transition:translate .45s cubic-bezier(.2,.75,.25,1)}

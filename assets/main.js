@@ -264,10 +264,13 @@ if (heroSection && heroMedia && !reducedMotion && window.matchMedia('(hover: hov
   const applyTilt = () => {
     tiltFrame = 0;
     if (!pointer) {
+      // Drop the 3D transform at rest so the photo is drawn flat and sharp.
+      heroMedia.classList.remove('is-tilting');
       heroMedia.style.setProperty('--mx', '0');
       heroMedia.style.setProperty('--my', '0');
       return;
     }
+    heroMedia.classList.add('is-tilting');
     const r = heroMedia.getBoundingClientRect();
     const mx = clamp((pointer.x - (r.left + r.width / 2)) / (r.width / 2));
     const my = clamp((pointer.y - (r.top + r.height / 2)) / (r.height / 2));
