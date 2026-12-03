@@ -130,3 +130,51 @@
 .expertise-card.featured.glow-surface::before{background:radial-gradient(220px circle at var(--gx,50%) var(--gy,50%),var(--ink),transparent 70%)}
 .expertise-card.glow-surface:hover::before,.expertise-card.glow-surface:hover::after,.project-card:hover .glow-surface::before,.project-card:hover .glow-surface::after,.gallery-card:hover .glow-surface::before,.gallery-card:hover .glow-surface::after{opacity:1}
 .gallery-caption{z-index:4}
+/* PROJECT ART: one illustration per project (SVG in index.html), hover motion only on mouse devices */
+.art-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
+.project-art .art-label,.project-art .art-big-text{z-index:2}
+.project-art-ocean,.project-art-astro{background:#dde1ef}
+.project-art-alo{background:#e9f9bd}
+.project-art-food,.project-art-nutri{background:#192025}
+.project-art-rental{background:var(--cream)}
+.project-art-food .art-label,.project-art-nutri .art-label,.project-art-food .art-big-text,.project-art-nutri .art-big-text{color:#e2e7dc}
+.project-art-food .art-big-text span,.project-art-nutri .art-big-text span{color:var(--lime)}
+.art-big-text.is-long{font-size:44px}
+.food-chip rect{fill:#232b30;stroke:#3a4449}
+.food-chip text{fill:#8d968c}
+.food-chip.is-done rect{fill:var(--lime);stroke:var(--lime)}
+.food-chip.is-done text{fill:#192025}
+.ocean-line{stroke-dasharray:100;stroke-dashoffset:0}
+.astro-pulse{stroke-dasharray:16 84;stroke-dashoffset:-30}
+.alo-arrows,.alo-glow,.nutri-donut,.rental-pin,.rental-shadow{transform-box:fill-box;transform-origin:center}
+.alo-arrows{transform-box:view-box;transform-origin:0 0}
+@media (max-width:960px){.art-big-text.is-long{font-size:31px}}
+@media (max-width:680px){.art-big-text.is-long{font-size:43px}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.project-card:hover .ocean-waves .wave{animation:waveDrift 4.5s linear infinite}
+.project-card:hover .ocean-waves .wave-front{animation-duration:2.8s}
+.project-card:hover .ocean-line{animation:drawPath 1.1s cubic-bezier(.65,0,.35,1)}
+.project-card:hover .alo-arrows{animation:artSpin 6s linear infinite}
+.project-card:hover .alo-glow{animation:glowPulse 1.6s ease-in-out infinite}
+.project-card:hover .food-chip rect{animation:chipRectOn .35s ease both}
+.project-card:hover .food-chip text{animation:chipTextOn .35s ease both}
+.project-card:hover .food-chip:nth-child(2) rect,.project-card:hover .food-chip:nth-child(2) text{animation-delay:.6s}
+.project-card:hover .food-chip:nth-child(3) rect,.project-card:hover .food-chip:nth-child(3) text{animation-delay:1.2s}
+.project-card:hover .food-chip:nth-child(4) rect,.project-card:hover .food-chip:nth-child(4) text{animation-delay:1.8s}
+.project-card:hover .rental-pin{animation:pinDrop .85s cubic-bezier(.34,1.56,.64,1)}
+.project-card:hover .rental-shadow{animation:pinShadow .85s cubic-bezier(.34,1.56,.64,1)}
+.project-card:hover .nutri-donut{animation:donutIn 1s cubic-bezier(.2,.75,.25,1)}
+.project-card:hover .nutri-water{animation:waterRise 1.3s cubic-bezier(.2,.75,.25,1)}
+.project-card:hover .astro-pulse{animation:ecgRun 1.8s linear infinite}
+@keyframes waveDrift{to{transform:translateX(-100px)}}
+@keyframes drawPath{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes artSpin{to{transform:rotate(360deg)}}
+@keyframes glowPulse{50%{transform:scale(1.1);opacity:.7}}
+@keyframes chipRectOn{from{fill:#232b30;stroke:#3a4449}to{fill:#c8fb4d;stroke:#c8fb4d}}
+@keyframes chipTextOn{from{fill:#8d968c}to{fill:#192025}}
+@keyframes pinDrop{0%{transform:translateY(-70px);opacity:0}45%{opacity:1}100%{transform:none}}
+@keyframes pinShadow{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes donutIn{from{transform:rotate(-150deg) scale(.82);opacity:.35}to{transform:none;opacity:1}}
+@keyframes waterRise{from{transform:translateY(46px)}to{transform:none}}
+@keyframes ecgRun{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+}

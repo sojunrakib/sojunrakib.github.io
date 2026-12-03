@@ -364,3 +364,15 @@ if (!reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').ma
     }, { passive: true });
   });
 }
+
+// Project illustrations: SVG motion (delivery rider, orbiting astronaut) plays only while a card is hovered.
+document.querySelectorAll('.project-art .art-svg').forEach((svg) => {
+  if (typeof svg.pauseAnimations !== 'function') return;
+  const restTime = Number(svg.dataset.rest || 0);
+  const freeze = () => { svg.pauseAnimations(); svg.setCurrentTime(restTime); };
+  freeze();
+  const card = svg.closest('.project-card');
+  if (!card || reducedMotion || !window.matchMedia('(hover: hover)').matches) return;
+  card.addEventListener('pointerenter', () => svg.unpauseAnimations());
+  card.addEventListener('pointerleave', freeze);
+});
