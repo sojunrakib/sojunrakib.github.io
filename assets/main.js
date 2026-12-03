@@ -241,3 +241,28 @@ if (skillsCarousel && !reducedMotion) {
   });
   skillsCarousel.classList.add('is-carousel');
 }
+
+// Portrait tilt & parallax: pointer position over the hero drives --mx/--my (-1..1). Mouse/trackpad only.
+const heroSection = document.querySelector('.hero');
+const heroMedia = document.querySelector('.hero-media');
+if (heroSection && heroMedia && !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let tiltFrame = 0;
+  let pointer = null;
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  const applyTilt = () => {
+    tiltFrame = 0;
+    if (!pointer) {
+      heroMedia.style.setProperty('--mx', '0');
+      heroMedia.style.setProperty('--my', '0');
+      return;
+    }
+    const r = heroMedia.getBoundingClientRect();
+    const mx = clamp((pointer.x - (r.left + r.width / 2)) / (r.width / 2));
+    const my = clamp((pointer.y - (r.top + r.height / 2)) / (r.height / 2));
+    heroMedia.style.setProperty('--mx', mx.toFixed(3));
+    heroMedia.style.setProperty('--my', my.toFixed(3));
+  };
+  const queueTilt = () => { if (!tiltFrame) tiltFrame = requestAnimationFrame(applyTilt); };
+  heroSection.addEventListener('pointermove', (e) => { pointer = { x: e.clientX, y: e.clientY }; queueTilt(); }, { passive: true });
+  heroSection.addEventListener('pointerleave', () => { pointer = null; queueTilt(); });
+}
