@@ -89,10 +89,17 @@ const trackedSections = ['about', 'expertise', 'work', 'process']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
 
+const siteHeader = document.querySelector('.site-header');
+
 let scrollTicking = false;
 function updateScrollUI() {
   scrollTicking = false;
   const scrollTop = window.scrollY;
+  // Compact header once scrolled; the gap between thresholds prevents flicker.
+  if (siteHeader) {
+    if (scrollTop > 80) siteHeader.classList.add('is-scrolled');
+    else if (scrollTop < 20) siteHeader.classList.remove('is-scrolled');
+  }
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
   if (progressBar && maxScroll > 0) {
     const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
