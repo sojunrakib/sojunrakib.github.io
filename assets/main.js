@@ -278,3 +278,86 @@ if (heroSection && heroMedia && !reducedMotion && window.matchMedia('(hover: hov
   heroSection.addEventListener('pointermove', (e) => { pointer = { x: e.clientX, y: e.clientY }; queueTilt(); }, { passive: true });
   heroSection.addEventListener('pointerleave', () => { pointer = null; queueTilt(); });
 }
+
+// Mouse-only interactions (skipped on touch and under reduced motion):
+// cursor ring, magnetic buttons, hero spotlight, card glow.
+if (!reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  // 1. Cursor ring that trails the native cursor and reacts to what is underneath.
+  const ring = document.createElement('div');
+  ring.className = 'cursor-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = '<span class="cursor-ring-inner"><span class="cursor-ring-label">View</span></span>';
+  document.body.appendChild(ring);
+  let ringX = 0, ringY = 0, targetX = 0, targetY = 0, ringFrame = 0;
+  const followRing = () => {
+    ringX += (targetX - ringX) * 0.22;
+    ringY += (targetY - ringY) * 0.22;
+    ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+    const settled = Math.abs(targetX - ringX) < 0.1 && Math.abs(targetY - ringY) < 0.1;
+    ringFrame = settled ? 0 : requestAnimationFrame(followRing);
+  };
+  const setRingState = (target) => {
+    const view = target.closest('.gallery-card');
+    const link = !view && target.closest('a, button, [role="button"], .skill-pill, .recognized-item, input, label');
+    const text = !view && !link && target.closest('p, h1, h2, h3, h4, li');
+    ring.classList.toggle('is-view', Boolean(view));
+    ring.classList.toggle('is-link', Boolean(link));
+    ring.classList.toggle('is-text', Boolean(text));
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    targetX = e.clientX;
+    targetY = e.clientY;
+    if (!ring.classList.contains('is-visible')) {
+      ringX = targetX;
+      ringY = targetY;
+      ring.classList.add('is-visible');
+    }
+    if (e.target instanceof Element) setRingState(e.target);
+    if (!ringFrame) ringFrame = requestAnimationFrame(followRing);
+  }, { passive: true });
+  document.addEventListener('pointerdown', () => ring.classList.add('is-pressed'));
+  document.addEventListener('pointerup', () => ring.classList.remove('is-pressed'));
+  document.documentElement.addEventListener('mouseleave', () => ring.classList.remove('is-visible'));
+
+  // 2. Magnetic buttons: lean toward the pointer, spring back on leave.
+  document.querySelectorAll('.nav-cta, .hero-actions .btn, .contact-actions .btn').forEach((el) => {
+    el.classList.add('is-magnetic');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      el.style.translate = `${(dx * 7).toFixed(1)}px ${(dy * 5).toFixed(1)}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+
+  // 3. Soft lime spotlight that follows the pointer across the hero background.
+  const heroEl = document.querySelector('.hero');
+  if (heroEl) {
+    const spot = document.createElement('div');
+    spot.className = 'hero-spotlight';
+    spot.setAttribute('aria-hidden', 'true');
+    const grid = heroEl.querySelector('.hero-gridbg');
+    if (grid) grid.after(spot);
+    else heroEl.prepend(spot);
+    heroEl.addEventListener('pointermove', (e) => {
+      const r = heroEl.getBoundingClientRect();
+      spot.style.transform = `translate3d(${(e.clientX - r.left).toFixed(0)}px, ${(e.clientY - r.top).toFixed(0)}px, 0)`;
+      spot.classList.add('is-on');
+    }, { passive: true });
+    heroEl.addEventListener('pointerleave', () => spot.classList.remove('is-on'));
+  }
+
+  // 4. Card glow: light and a lime edge that follow the pointer inside each card.
+  document.querySelectorAll('.expertise-card, .project-card, .gallery-card').forEach((card) => {
+    const surface = card.matches('.expertise-card') ? card : card.querySelector('.project-art, .gallery-media');
+    if (!surface) return;
+    surface.classList.add('glow-surface');
+    card.addEventListener('pointermove', (e) => {
+      const r = surface.getBoundingClientRect();
+      surface.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(0)}px`);
+      surface.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(0)}px`);
+    }, { passive: true });
+  });
+}
