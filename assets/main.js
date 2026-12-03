@@ -126,7 +126,7 @@ updateScrollUI();
 // Below-the-fold scroll reveal & metric count-up (skipped under reduced motion).
 if (!reducedMotion && 'IntersectionObserver' in window) {
   const revealTargets = document.querySelectorAll(
-    '.focus-strip, .about-grid, .expertise-card, .principle-inner, .project-card, .process-intro, .step, .skills-content, .gallery-card, .contact-panel, .contact-details'
+    '.focus-strip, .about-grid, .expertise-card, .principle-inner, .project-card, .process-intro, .step, .skills-content, .event-head, .gallery-card, .contact-panel, .contact-details'
   );
   const revealObserver = new IntersectionObserver((entries, obs) => {
     entries.forEach((entry) => {
@@ -179,7 +179,7 @@ function showGalleryItem(index) {
   if (!galleryCards.length || !lightbox || !lightboxImg || !lightboxCaption) return;
   galleryIndex = (index + galleryCards.length) % galleryCards.length;
   const img = galleryCards[galleryIndex].querySelector('img');
-  const title = galleryCards[galleryIndex].querySelector('h3')?.textContent?.replace('↗', '').trim() || '';
+  const title = galleryCards[galleryIndex].querySelector('.gallery-title')?.textContent?.replace('↗', '').trim() || '';
   if (!img) return;
   lightboxImg.src = img.src;
   lightboxImg.alt = img.alt;
