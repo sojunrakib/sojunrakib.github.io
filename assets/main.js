@@ -82,6 +82,18 @@ copyEmailBtn?.addEventListener('click', async () => {
   }
 });
 
+// Header logo and footer brand return to the very top (hero), even though the sticky header is always "in view".
+document.querySelectorAll('.logo, .footer-brand').forEach((link) => link.addEventListener('click', (event) => {
+  event.preventDefault();
+  window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  if (mobileNav && !mobileNav.hidden) {
+    mobileNav.hidden = true;
+    menuButton?.setAttribute('aria-expanded', 'false');
+    menuButton?.setAttribute('aria-label', 'Open navigation');
+  }
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}));
+
 // Scroll progress bar & active navigation highlight.
 const progressBar = document.querySelector('.scroll-progress');
 const navLinks = [...document.querySelectorAll('.desktop-nav a, .mobile-nav a')];
